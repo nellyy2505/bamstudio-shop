@@ -3316,6 +3316,61 @@ export async function setEnquiryHandled(
 }
 
 /**
+ * Mark a custom 3D model request as dealt with (the customer has been contacted
+ * with a design and a price), or put it back on the list. Same shape and the
+ * same compare-and-set as `setEnquiryHandled`, under the same capability for
+ * the same reason: the row holds a customer's photos and phone number.
+ */
+export async function setCustomRequestHandled(
+  _prev: FormState,
+  form: FormData,
+): Promise<FormState> {
+  return guard("reports", async () => {
+    const staff = await requireStaff("reports");
+
+    const id = text(form, "id");
+    const state = text(form, "state");
+    if (!id) return fail("No request given.");
+    if (state !== "handled" && state !== "open") {
+      return fail("Say whether this is dealt with or back on the list.");
+    }
+
+    const admin = createAdminClient();
+
+    if (state === "open") {
+      const { data, error } = await admin
+        .from("custom_model_requests")
+        .update({ handled_at: null, handled_by: null })
+        .eq("id", id)
+        .not("handled_at", "is", null)
+        .select("id");
+      if (error) return fail(friendly(error.message));
+      if (!data || data.length === 0) return ok("That one was already on the open list.");
+      revalidatePath("/admin/custom");
+      return ok("Back on the open list.");
+    }
+
+    const note = text(form, "note") || null;
+    const { data, error } = await admin
+      .from("custom_model_requests")
+      .update({
+        handled_at: new Date().toISOString(),
+        handled_by: staff.userId,
+        handling_note: note,
+      })
+      .eq("id", id)
+      .is("handled_at", null)
+      .select("id");
+    if (error) return fail(friendly(error.message));
+    if (!data || data.length === 0) {
+      return fail("This one was already marked dealt with, so nothing has been changed.");
+    }
+    revalidatePath("/admin/custom");
+    return ok("Marked as dealt with.");
+  });
+}
+
+/**
  * Record that an address should come off the list, or that it was taken off in
  * error.
  *

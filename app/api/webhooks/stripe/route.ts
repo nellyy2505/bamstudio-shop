@@ -21,6 +21,7 @@ import { unitCostsAtSale } from "@/lib/cost-basis";
 import { SCOOP_METADATA, scoopArt, scoopVariantLabel } from "@/lib/scoop-line";
 import { fillingSlugsOf } from "@/lib/bakery";
 import { money } from "@/lib/format";
+import { invoicePath } from "@/lib/invoice";
 
 export const runtime = "nodejs";
 /** The raw body must reach Stripe's signature check untouched. */
@@ -1163,6 +1164,7 @@ function confirmationText(
   orderNumber: string,
   order: ConfirmationOrder,
   items: ConfirmationItem[],
+  invoiceUrl: string | null = null,
 ): string {
   const lines = confirmationLines(items);
   return [
@@ -1188,6 +1190,7 @@ function confirmationText(
     `find an order, so it's worth keeping this email.`,
     ``,
     `We don't send dispatch or tracking emails, so /track is the place to look.`,
+    ...(invoiceUrl ? [``, `Your invoice`, invoiceUrl] : []),
     // Only for an order that has one. See SCOOP_NOTE for what this sentence
     // does and does not undertake.
     ...(hasScoop(items) ? [``, `About your scoop`, SCOOP_NOTE] : []),
@@ -1221,6 +1224,7 @@ function confirmationHtml(
   orderNumber: string,
   order: ConfirmationOrder,
   items: ConfirmationItem[],
+  invoiceUrl: string | null = null,
 ): string {
   const cell = 'style="padding:6px 0;border-bottom:1px solid #eee;"';
   const rows = confirmationLines(items)
@@ -1258,6 +1262,9 @@ function confirmationHtml(
     `<p style="margin:0 0 12px;"><strong>What happens next</strong><br>Everything is printed to order. Printing takes ${escapeHtml(PRINT_LEAD_TIME.label)} before your parcel is posted, and postage time is on top of that, the printing window is not a delivery date.</p>`,
     `<p style="margin:0 0 12px;"><strong>Checking on your order</strong><br><a href="${escapeHtml(track)}" style="color:#b4506b;">${escapeHtml(track)}</a> shows where it is up to. You'll need the order number above and the email address you ordered with, it takes both to find an order, so it's worth keeping this email.</p>`,
     `<p style="margin:0 0 12px;">We don't send dispatch or tracking emails, so /track is the place to look.</p>`,
+    invoiceUrl
+      ? `<p style="margin:0 0 12px;"><strong>Your invoice</strong><br><a href="${escapeHtml(invoiceUrl)}" style="color:#b4506b;">View or download your invoice</a></p>`
+      : "",
     hasScoop(items)
       ? `<p style="margin:0 0 12px;"><strong>About your scoop</strong><br>${escapeHtml(SCOOP_NOTE)}</p>`
       : "",
@@ -1366,11 +1373,15 @@ async function sendOrderConfirmation(
     return;
   }
 
+  // A signed link, so the email itself is what opens the invoice.
+  const invoiceRel = invoicePath({ id: orderId, order_number: orderNumber });
+  const invoiceUrl = invoiceRel ? `${siteUrl()}${invoiceRel}` : null;
+
   const result = await sendEmail({
     to: order.email,
     subject: `Order ${orderNumber} confirmed, ${SHOP.name}`,
-    text: confirmationText(orderNumber, order, items),
-    html: confirmationHtml(orderNumber, order, items),
+    text: confirmationText(orderNumber, order, items, invoiceUrl),
+    html: confirmationHtml(orderNumber, order, items, invoiceUrl),
     // Only when there is a mailbox behind it; otherwise replies go wherever
     // EMAIL_FROM points, which is at least a real sender.
     ...(SHOP.hasSupportEmail ? { replyTo: SHOP.supportEmail } : {}),

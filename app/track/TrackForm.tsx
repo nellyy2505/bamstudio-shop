@@ -121,6 +121,7 @@ type Status =
 export function TrackForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [order, setOrder] = useState<TrackedOrder | null>(null);
+  const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -129,6 +130,7 @@ export function TrackForm() {
 
     setStatus("searching");
     setOrder(null);
+    setInvoiceUrl(null);
     setRetryAfter(null);
 
     try {
@@ -145,6 +147,7 @@ export function TrackForm() {
 
       if (res.ok && body?.found && body.order) {
         setOrder(body.order as TrackedOrder);
+        setInvoiceUrl(typeof body.invoiceUrl === "string" ? body.invoiceUrl : null);
         setStatus("found");
         return;
       }
@@ -231,7 +234,7 @@ export function TrackForm() {
       {status === "missing" ? <NotFoundCard /> : null}
       {status === "throttled" ? <ThrottledCard seconds={retryAfter} /> : null}
       {status === "invalid" ? <InvalidCard /> : null}
-      {status === "found" && order ? <OrderResult order={order} /> : null}
+      {status === "found" && order ? <OrderResult order={order} invoiceUrl={invoiceUrl} /> : null}
     </div>
   );
 }
@@ -320,7 +323,13 @@ function InvalidCard() {
   );
 }
 
-function OrderResult({ order }: { order: TrackedOrder }) {
+function OrderResult({
+  order,
+  invoiceUrl,
+}: {
+  order: TrackedOrder;
+  invoiceUrl: string | null;
+}) {
   const flow = ORDER_STATUS_FLOW;
   const cancelled = order.status === "cancelled";
   const delivered = order.status === "delivered";
@@ -355,9 +364,20 @@ function OrderResult({ order }: { order: TrackedOrder }) {
               : `${method?.label ?? order.shipping_method} post`}
           </p>
         </div>
-        <Pill tone={cancelled ? "warn" : delivered ? "good" : "accent"}>
-          {STEP_COPY[order.status]?.label ?? order.status}
-        </Pill>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {invoiceUrl && !cancelled ? (
+            <a
+              href={invoiceUrl}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-cream px-4 text-[13.5px] font-extrabold text-ink hover:bg-line"
+            >
+              <Icon name="doc" size={16} />
+              Download invoice
+            </a>
+          ) : null}
+          <Pill tone={cancelled ? "warn" : delivered ? "good" : "accent"}>
+            {STEP_COPY[order.status]?.label ?? order.status}
+          </Pill>
+        </div>
       </div>
 
       {cancelled ? (

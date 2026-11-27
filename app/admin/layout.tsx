@@ -62,6 +62,8 @@ const NAV: { label: string; links: (AdminLink & { capability: Capability | null 
        * `setEnquiryHandled` in actions.ts.
        */
       { href: "/admin/enquiries", label: "Enquiries", icon: "msg", capability: "reports" },
+      // A customer's photos and phone number: the same reasoning as Enquiries.
+      { href: "/admin/custom", label: "Custom models", icon: "camera", capability: "reports" },
     ],
   },
   {

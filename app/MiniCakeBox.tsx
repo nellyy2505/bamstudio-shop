@@ -36,9 +36,9 @@ export function MiniCakeBox({
           Design your own
         </p>
         <h2 className="mb-3.5 text-[34px] leading-[1.02] md:text-[44px]">
-          Fill a cake box,
+          Pick the pastries,
           <br />
-          your way.
+          we&apos;ll box them up.
         </h2>
         <p className="mb-6 max-w-[420px] text-[17px] text-[#5C4E45]">
           Tap {capacity} pastries to try it. Doubles welcome. One price whatever goes in.

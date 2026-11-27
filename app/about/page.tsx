@@ -3,6 +3,7 @@ import { Breadcrumbs, ButtonLink, Icon, Pill } from "@/components/ui";
 import type { IconName } from "@/components/ui";
 import { PRINT_LEAD_TIME, SHOP } from "@/lib/config";
 import { canReachStudio, hasSocialAccount } from "@/lib/contact";
+import { MATERIAL } from "@/lib/material";
 import type { ArtKey, Tint } from "@/lib/types";
 import { selfCanonical } from "../seo";
 
@@ -39,22 +40,22 @@ const CARDS: {
 }[] = [
   {
     icon: "heart",
-    title: "Run as a family",
-    body: "One of us runs the printer and the market stall in Wollongong. A piece only goes on sale once all of us love it.",
+    title: "A family business",
+    body: "One of us looks after the printer and the market stall in Wollongong. A new piece only goes on sale once all of us love it.",
     art: "macaron",
     tint: "blush",
   },
   {
     icon: "box",
-    title: "Printed to order",
+    title: "Made when you order",
     body: `Your pieces are printed after you order, so allow ${PRINT_LEAD_TIME.label} before dispatch. Each one is checked and packed by hand.`,
     art: "matcha",
     tint: "sage",
   },
   {
     icon: "sparkle",
-    title: "Small on purpose",
-    body: "We read our own messages and try new ideas often. We like it that way.",
+    title: "We keep it small",
+    body: "We answer our own messages and try new ideas all the time. That's how we like it.",
     art: "cactus",
     tint: "butter",
   },
@@ -70,11 +71,11 @@ export default function AboutPage() {
             Our story
           </Pill>
           <h1 className="mt-4 mb-4 max-w-[15ch] text-[36px] leading-[1.08] font-bold sm:text-[44px] lg:text-[50px]">
-            Three of us, one printer, a lot of clicking.
+            Hi, we&apos;re a little family studio in {SHOP.city}.
           </h1>
           <p className="max-w-[520px] text-[17px] text-[#5C564C]">
-            {SHOP.name} is a small family studio making fidget clickers, charms
-            and desk pieces in {SHOP.city}.
+            We make fidget clickers, charms and desk pieces, and every one is
+            printed to order by us, here in Australia.
           </p>
         </div>
       </section>
@@ -114,7 +115,7 @@ export default function AboutPage() {
 
           <div>
             <h2 className="mb-4 text-[28px] leading-tight lg:text-[32px]">
-              It started with tiny things
+              How it all started
             </h2>
             <div className="flex flex-col gap-4 text-[15.5px] text-muted">
               <p>
@@ -128,10 +129,14 @@ export default function AboutPage() {
               <p>
                 We never print licensed characters, not even for custom orders.
               </p>
+              {MATERIAL.body.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
             </div>
 
             <div className="mt-6 flex flex-wrap gap-2">
-              <Pill tone="line">PLA plastic only</Pill>
+              <Pill tone="line">Bambu Lab PLA</Pill>
+              <Pill tone="line">Made in Australia</Pill>
               <Pill tone="line">Printed in {SHOP.city}</Pill>
             </div>
           </div>
@@ -145,7 +150,7 @@ export default function AboutPage() {
               Weekend markets in {SHOP.city}
             </Pill>
             <h2 className="mt-4 mb-3 text-[28px] leading-tight text-[#F6F2EA] lg:text-[34px]">
-              Come and click one before you buy it
+              Come and say hi at the markets
             </h2>
             {/* "Next stall" was an unfilled [MARKET NAME AND DATE] placeholder.
                 Naming a market we have not booked is worse than naming none, so

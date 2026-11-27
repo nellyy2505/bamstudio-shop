@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/server";
 import { clientKey, rateLimitDurable } from "@/lib/rate-limit";
 import { captureException, captureMessage } from "@/lib/observability";
+import { invoicePath } from "@/lib/invoice";
 import type {
   ArtKey,
   OrderStatus,
@@ -242,8 +243,23 @@ export async function POST(request: Request) {
       return miss();
     }
 
+    // The caller has just proved the order is theirs (number AND email), so
+    // they may have its invoice. `lookup_order` does not return the internal
+    // id, so it is read here by the number it just matched - one column.
+    let invoiceUrl: string | null = null;
+    try {
+      const { data: idRow } = await supabase
+        .from("orders")
+        .select("id, order_number")
+        .eq("order_number", order.order_number)
+        .maybeSingle();
+      if (idRow) invoiceUrl = invoicePath(idRow as { id: string; order_number: string });
+    } catch {
+      invoiceUrl = null;
+    }
+
     return NextResponse.json(
-      { found: true, order },
+      { found: true, order, invoiceUrl },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

@@ -1,7 +1,7 @@
 -- Schema smoke test.
 --
 -- Run this in the Supabase SQL editor after applying every file in
--- supabase/migrations/ in order and then seed.sql. It returns ONE table of 163
+-- supabase/migrations/ in order and then seed.sql. It returns ONE table of 167
 -- rows and every `pass` must be `t`. These are the guarantees that only fail
 -- in production - a missing grant here means paid orders are never recorded,
 -- and you would first hear about it from a customer.
@@ -13,8 +13,8 @@
 -- and sign-up tables), 126 with 0007 (the Lucky Scoop tiers, their pools and
 -- what went into a packed scoop), 141 with 0013 (returns, what they put back on
 -- the shelf, and how a sale off the website was paid for), 150 with 0014 (the
--- builder prices, out of the code at last), 163 with 0015 (the bakery box) - so
--- a shorter table than 163 means an older copy of this file, and an older copy is a green
+-- builder prices, out of the code at last), 163 with 0015 (the bakery box), 167 with 0020 (custom model requests) - so
+-- a shorter table than 167 means an older copy of this file, and an older copy is a green
 -- result that never looked at part of the schema. That reads like a pass and is
 -- not one.
 --
@@ -69,10 +69,11 @@ union all
 -- added scoop_tiers, scoop_tier_products, scoop_packs and scoop_pack_items; 25
 -- since 0013_returns.sql added order_returns and order_return_items; 26 since
 -- 0014_builder_pricing.sql added builder_pricing; 29 since 0015_bakery_box.sql
--- added bakery_box_designs, bakery_box_colours and bakery_fillings. A new table
+-- added bakery_box_designs, bakery_box_colours and bakery_fillings; 30 since
+-- 0020_custom_model_requests.sql added custom_model_requests. A new table
 -- that forgets to enable RLS lands in `public` readable by the anon key, so
 -- this count is deliberately exact rather than `>=`.
-select 'row-level security everywhere',    count(*) = 29 from pg_tables
+select 'row-level security everywhere',    count(*) = 30 from pg_tables
          where schemaname = 'public' and rowsecurity = true
 union all
 -- A client must never be able to write a review: the old policy let any
@@ -643,6 +644,21 @@ select 'the route can record an enquiry',
 union all
 select 'the studio can read enquiries',
        has_table_privilege('service_role', 'public.contact_enquiries', 'select');
+
+-- 0020: custom model requests carry a stranger's photos and phone number, so
+-- they are service_role only exactly as enquiries are.
+insert into _checks (check_name, pass)
+select 'anon cannot read custom model requests' as check,
+       not has_table_privilege('anon', 'public.custom_model_requests', 'select') as pass
+union all
+select 'signed-in cannot read custom model requests',
+       not has_table_privilege('authenticated', 'public.custom_model_requests', 'select')
+union all
+select 'anon cannot write custom model requests',
+       not has_table_privilege('anon', 'public.custom_model_requests', 'insert')
+union all
+select 'the route can record a custom model request',
+       has_table_privilege('service_role', 'public.custom_model_requests', 'insert');
 
 -- 0006, the other half: a sign-up is a membership, not a message.
 --
@@ -1506,7 +1522,7 @@ union all
 select 'search ignores empty input',
        (select count(*) from public.search_products('   ')) = 0;
 
--- Every assertion, in one result set. `pass` must be `t` on all 163 rows.
+-- Every assertion, in one result set. `pass` must be `t` on all 167 rows.
 select check_name as check, pass from _checks order by ord;
 
 rollback;

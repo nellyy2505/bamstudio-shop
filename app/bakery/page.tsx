@@ -100,12 +100,12 @@ export default async function BakeryPage({
         <div className="wrap relative grid items-center gap-10 pt-10 md:grid-cols-[1fr_1.1fr] md:pt-14">
           <div>
             <p className="mb-2.5 text-[13px] font-extrabold tracking-[0.12em] text-accent-dark uppercase">
-              Design your own
+              Mini cake box
             </p>
             <h1 className="mb-4 text-[44px] leading-[0.98] font-bold tracking-[-0.02em] md:text-[64px]">
-              The mini
+              Build your own
               <br />
-              cake box.
+              little cake box.
             </h1>
             <p className="mb-7 max-w-[420px] text-[17px] text-[#5C4E45]">
               A tiny bakery box that opens and closes, filled with pastries you

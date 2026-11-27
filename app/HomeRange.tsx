@@ -39,9 +39,9 @@ export function HomeRange({ products }: { products: Product[] }) {
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-1.5 text-[13px] font-extrabold tracking-[0.12em] text-accent uppercase">
-            The range
+            Shop the range
           </p>
-          <h2 className="text-[32px] leading-tight md:text-[42px]">Little things, big clicks</h2>
+          <h2 className="text-[32px] leading-tight md:text-[42px]">What we&apos;re making right now</h2>
         </div>
         {chips.length > 2 ? (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter the range">

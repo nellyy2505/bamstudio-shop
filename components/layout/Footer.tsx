@@ -13,6 +13,7 @@ const COLUMNS = [
       { href: "/shop?category=Desk+%26+home", label: "Desk & home" },
       { href: "/bakery", label: "Design a cake box" },
       { href: "/builder", label: "Design a name charm" },
+      { href: "/custom", label: "Your own 3D model" },
     ],
   },
   {
@@ -56,6 +57,16 @@ export function Footer() {
             <p className="mb-4 max-w-[250px] text-[13.5px]">
               Cute, clicky keepsakes, printed to order in {SHOP.city}.
             </p>
+            <p className="mb-4 flex flex-col gap-1 text-[13.5px]">
+              <a href={SHOP.phone.href} className="font-bold text-[#F6F2EA] hover:text-white">
+                Call or text {SHOP.phone.display}
+              </a>
+              {SHOP.hasSupportEmail ? (
+                <a href={`mailto:${SHOP.supportEmail}`} className="hover:text-white">
+                  {SHOP.supportEmail}
+                </a>
+              ) : null}
+            </p>
             <div className="flex flex-wrap gap-2">
               {PAYMENT_BADGES.map((name) => (
                 <span
@@ -85,7 +96,7 @@ export function Footer() {
 
           <div>
             <h4 className="mb-3.5 font-display text-sm text-[#F6F2EA]">
-              New drops
+              New designs
             </h4>
             {/* /api/newsletter stores the address (newsletter_signups). No
                 frequency, welcome email or "you're subscribed" is promised. */}

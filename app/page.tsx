@@ -14,6 +14,8 @@ import {
   transitDays,
 } from "@/lib/config";
 import { money } from "@/lib/format";
+import { MATERIAL } from "@/lib/material";
+import { CUSTOM_MODEL } from "@/lib/custom-model";
 import { selfCanonical } from "./seo";
 
 export const revalidate = 300;
@@ -57,8 +59,8 @@ const DELIVERY_PROMISE = FREE_RATE_METHOD
 const PROMISES = [
   {
     icon: "box" as const,
-    title: "Printed to order",
-    body: "Made fresh for you, checked and packed by hand.",
+    title: "Made to order",
+    body: "Printed fresh for you, then checked and packed by hand.",
   },
   {
     icon: "truck" as const,
@@ -72,7 +74,7 @@ const PROMISES = [
   },
   {
     icon: "gift" as const,
-    title: "Gift-ready",
+    title: "Ready to gift",
     body: "Every order arrives bagged with a backing card. Add a note free.",
   },
 ];
@@ -172,13 +174,13 @@ export default async function HomePage() {
               New: build your own cake box
             </span>
             <h1 className="mt-5 mb-4 text-[48px] leading-[0.98] font-bold tracking-[-0.02em] sm:text-[60px] lg:text-[76px]">
-              Tiny treats
+              Little treats,
               <br />
-              that <span className="text-accent">click.</span>
+              made <span className="text-accent">for you.</span>
             </h1>
             <p className="mb-8 max-w-[440px] text-[18px] text-[#5C4E45]">
-              Keychains, mini cake boxes and desk pieces, printed to order by our
-              family in {SHOP.city}.
+              Keychains, mini cake boxes and desk pieces, made to order by our
+              family here in {SHOP.city}.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
@@ -311,12 +313,12 @@ export default async function HomePage() {
         <div className="grid items-center gap-10 overflow-hidden rounded-[36px] bg-ink p-7 text-[#FBF6EF] md:p-14 lg:grid-cols-2">
           <div>
             <p className="mb-2 text-[13px] font-extrabold tracking-[0.12em] text-[#F3C89B] uppercase">
-              The market favourite
+              Our market favourite
             </p>
             <h2 className="mb-3.5 text-[34px] leading-[1.02] text-[#FBF6EF] md:text-[44px]">
-              Spell it in
+              Your name,
               <br />
-              clicky keycaps.
+              in clicky keycaps.
             </h2>
             <p className="mb-6 max-w-[420px] text-[17px] text-[#CFC4B8]">
               {letterMax > 0 ? `Up to ${letterMax} letters` : "Your letters"}
@@ -379,6 +381,51 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* --------------------------------------------------- custom model */}
+      <section className="wrap pt-8">
+        <div className="grid items-center gap-8 overflow-hidden rounded-[36px] bg-blush p-7 md:p-14 lg:grid-cols-[1.2fr_1fr]">
+          <div>
+            <p className="mb-2 text-[13px] font-extrabold tracking-[0.12em] text-accent-dark uppercase">
+              Made just for you
+            </p>
+            <h2 className="mb-3.5 text-[34px] leading-[1.02] md:text-[44px]">
+              Send us a picture,
+              <br />
+              we&apos;ll make it 3D.
+            </h2>
+            <p className="mb-6 max-w-[460px] text-[17px] text-[#5C4E45]">
+              Upload a photo or a chibi drawing of you, your family or your pet.
+              We&apos;ll design the model, then get in touch with a price.
+              From {money(CUSTOM_MODEL.fromCents)}, nothing to pay until
+              you&apos;re happy with the design.
+            </p>
+            <Link
+              href="/custom"
+              className="inline-flex h-14 items-center gap-2 rounded-full bg-accent px-7 text-[16px] font-extrabold text-white shadow-[0_10px_24px_rgba(184,92,56,0.32)] hover:bg-accent-dark"
+            >
+              <Icon name="upload" size={18} />
+              Upload your picture
+            </Link>
+          </div>
+          <ol className="flex flex-col gap-3">
+            {[
+              ["camera", "You send a photo or drawing"],
+              ["sparkle", "We design your 3D model"],
+              ["msg", "We contact you with the price"],
+              ["box", "We print it and post it to you"],
+            ].map(([icon, label], i) => (
+              <li key={label} className="flex items-center gap-3.5 rounded-2xl bg-white py-3 pr-4 pl-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cream font-display font-bold">
+                  {i + 1}
+                </span>
+                <Icon name={icon as "camera"} size={20} className="text-accent" />
+                <span className="text-[15px] font-extrabold">{label}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       {/* -------------------------------------------------------- studio */}
       <section className="wrap pt-20 md:pt-24">
         <div className="grid gap-4 md:grid-cols-[1.3fr_1fr_1fr] md:grid-rows-[250px_250px]">
@@ -391,11 +438,11 @@ export default async function HomePage() {
           />
           <div className="flex flex-col justify-center rounded-[28px] bg-sage p-8 md:col-span-2 md:p-9">
             <h2 className="mb-2.5 text-[28px] leading-tight md:text-[34px]">
-              Made by a family, one print at a time.
+              Made to order by a local family in {SHOP.city}.
             </h2>
             <p className="mb-4 max-w-[520px] text-[16px] text-[#4F5A46]">
-              Every piece is printed to order here in {SHOP.city}, then checked
-              and packed by hand.
+              We print each piece once you&apos;ve ordered it, then check it and
+              pack it by hand. No warehouse, no middleman, just us.
             </p>
             <Link href="/about" className="font-extrabold text-[#3F5D3A] underline underline-offset-4">
               Our story
@@ -415,6 +462,33 @@ export default async function HomePage() {
             loading="lazy"
             className="h-[220px] w-full rounded-[28px] object-cover md:h-full"
           />
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------ material */}
+      <section className="wrap pt-8">
+        <div className="grid items-start gap-6 rounded-[28px] border border-line bg-surface p-7 md:grid-cols-[auto_1fr] md:gap-9 md:p-10">
+          <div className="flex flex-row flex-wrap gap-2.5 md:flex-col md:pt-1">
+            <span className="inline-flex items-center gap-2 rounded-full bg-sage px-4 py-2 text-[13px] font-extrabold text-[#3F5D3A]">
+              <Icon name="shield" size={16} />
+              Bambu Lab PLA
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-butter px-4 py-2 text-[13px] font-extrabold text-ink">
+              <Icon name="pin" size={16} />
+              Made in Australia
+            </span>
+          </div>
+          <div>
+            <h2 className="mb-2.5 text-[26px] leading-tight md:text-[30px]">
+              {MATERIAL.title}
+            </h2>
+            {MATERIAL.body.map((para) => (
+              <p key={para} className="mb-2 max-w-[640px] text-[15.5px] text-muted">
+                {para}
+              </p>
+            ))}
+            <p className="mt-1 text-[13px] text-faint">{MATERIAL.care}</p>
+          </div>
         </div>
       </section>
 

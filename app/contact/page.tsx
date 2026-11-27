@@ -108,7 +108,7 @@ export default function ContactPage() {
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
 
       <div className="mb-9 max-w-2xl">
-        <h1 className="mb-2.5 text-3xl md:text-4xl">Talk to us</h1>
+        <h1 className="mb-2.5 text-3xl md:text-4xl">Get in touch</h1>
         {/* This header sits above a branch that may say plainly there is no way
             to send us a message, so a promise of an answer here has to hang off
             the same test that branch does. The old "answered within one to two
@@ -126,6 +126,23 @@ export default function ContactPage() {
         {canReceiveMessages ? <ContactForm /> : <ReachUsCard />}
 
         <aside className="flex flex-col gap-4">
+          <section className="card p-6">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blush">
+              <Icon name="phone" size={22} />
+            </span>
+            <h2 className="mt-4 text-lg">Call or text</h2>
+            <p className="mt-1.5 text-[14px] text-muted">
+              <a
+                href={SHOP.phone.href}
+                className="font-bold text-accent underline underline-offset-2"
+              >
+                {SHOP.phone.display}
+              </a>
+              . If we&apos;re at the printer or a market and miss your call, a
+              text is the quickest way to reach us.
+            </p>
+          </section>
+
           {/* No mailbox configured means no email channel to advertise - an
               "Email" card with nowhere to write to is the false promise. */}
           {hasStudioMailbox ? (
@@ -208,6 +225,13 @@ export default function ContactPage() {
                 ? ": tell us how many and when you need them."
                 : " are all welcome."}{" "}
               Bigger orders take longer, so ask early.
+            </p>
+            <p className="mt-2 text-[14px] text-muted">
+              Want a 3D model of yourself or your pet?{" "}
+              <Link href="/custom" className="font-bold text-accent underline underline-offset-2">
+                Send us a picture
+              </Link>
+              .
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <Pill tone="line">No licensed characters</Pill>

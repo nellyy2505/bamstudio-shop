@@ -295,8 +295,20 @@ export default async function ProductPage({ params }: { params: Params }) {
             <p className="flex items-start gap-2.5">
               <Icon name="box" size={18} className="mt-0.5 shrink-0" />
               <span>
-                Printed in {SHOP.city}, ready to post in{" "}
+                Made in {SHOP.city}, Australia, ready to post in{" "}
                 {PRINT_LEAD_TIME.label}
+              </span>
+            </p>
+            <p className="flex items-start gap-2.5">
+              <Icon name="heart" size={18} className="mt-0.5 shrink-0" />
+              <span>
+                Printed in safe, plant-based Bambu Lab PLA ·{" "}
+                <Link
+                  href="/faq#materials"
+                  className="text-accent underline underline-offset-2"
+                >
+                  About our materials
+                </Link>
               </span>
             </p>
             <p className="flex items-start gap-2.5">

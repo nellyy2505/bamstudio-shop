@@ -16,6 +16,8 @@ import {
 } from "@/lib/contact";
 import { isEmailConfigured } from "@/lib/email";
 import { money } from "@/lib/format";
+import { MATERIAL } from "@/lib/material";
+import { CUSTOM_MODEL } from "@/lib/custom-model";
 import { getScoopTiers } from "@/lib/queries";
 import { selfCanonical } from "../seo";
 
@@ -165,12 +167,31 @@ const FAQS: { id?: string; question: string; answer: ReactNode }[] = [
     ),
   },
   {
-    question: "What are your pieces made of?",
+    id: "materials",
+    question: "What are your pieces made of? Are they safe?",
+    answer: (
+      <>
+        {MATERIAL.body.map((para) => (
+          <p key={para}>{para}</p>
+        ))}
+        <p>
+          Ball chains, clasps and the clicker inside are the only metal parts.{" "}
+          {MATERIAL.care}
+        </p>
+      </>
+    ),
+  },
+  {
+    id: "invoice",
+    question: "Can I get an invoice for my order?",
     answer: (
       <p>
-        PLA only: a hard, matte, plant-derived plastic that holds fine detail.
-        Ball chains, clasps and the clicker inside are the only metal parts.
-        Nothing here is food-safe or dishwasher-safe.
+        Yes. Once you&rsquo;ve paid, there&rsquo;s a Download invoice button on
+        your order confirmation page, in your account under Orders, and on{" "}
+        <Link href="/track" className="font-bold text-accent underline underline-offset-2">
+          Track your order
+        </Link>
+        . You can save it as a PDF or print it.
       </p>
     ),
   },
@@ -215,6 +236,14 @@ const FAQS: { id?: string; question: string; answer: ReactNode }[] = [
           Yes. Send us your idea and how many you need, and we&rsquo;ll tell you
           if it&rsquo;s printable, the cost and the timing. Colour swaps are
           usually easy; a new shape needs modelling and a test print.
+        </p>
+        <p>
+          Want a little 3D version of yourself, your pet or a chibi drawing?{" "}
+          <Link href="/custom" className="font-bold text-accent underline underline-offset-2">
+            Send us a picture
+          </Link>{" "}
+          and we&rsquo;ll design the model first, then quote you. Custom models
+          start from {money(CUSTOM_MODEL.fromCents)}.
         </p>
         <p>
           We never print licensed characters (cartoon, film, game or brand),
@@ -395,7 +424,7 @@ export default async function FaqPage() {
       <section className="mx-auto mt-12 max-w-3xl">
         <div className="card flex flex-col items-start gap-5 bg-blush p-7 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-xl">Still stuck?</h2>
+            <h2 className="text-xl">Can&apos;t find your answer?</h2>
             {/* The reply promise only holds if a message can reach the studio
                 mailbox at all - without one there is nobody to read it. The
                 "usually within a couple of days" clock is gone: nothing here

@@ -22,7 +22,7 @@ export default function NotFound() {
       </div>
 
       <h1 className="mt-9 text-3xl md:text-4xl">
-        This page wandered off the shelf
+        Sorry, we can&apos;t find that page
       </h1>
       <p className="mt-3 max-w-[46ch] text-muted">
         The link may be broken or the product retired. The good stuff is one

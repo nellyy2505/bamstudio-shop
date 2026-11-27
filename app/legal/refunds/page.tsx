@@ -5,6 +5,7 @@ import { LegalShell } from "../LegalShell";
 import { PRINT_LEAD_TIME, SHOP } from "@/lib/config";
 import {
   canReachStudio,
+  hasStudioPhone,
   formsReachStudio,
   hasSocialAccount,
   hasStudioMailbox,
@@ -98,7 +99,12 @@ function Reach({
             </Link>{" "}
             reaches the same inbox.
           </>
-        ) : null}
+        ) : null}{" "}
+        You can also call or text us on{" "}
+        <a href={SHOP.phone.href} className={LINK}>
+          {SHOP.phone.display}
+        </a>
+        .
       </>
     );
   }
@@ -111,7 +117,17 @@ function Reach({
     );
   }
 
-  return <>{unavailable}</>;
+  if (!hasStudioPhone) return <>{unavailable}</>;
+
+  return (
+    <>
+      Call or text us on{" "}
+      <a href={SHOP.phone.href} className={LINK}>
+        {SHOP.phone.display}
+      </a>{" "}
+      {detail}.
+    </>
+  );
 }
 
 const NO_CHANNEL = (

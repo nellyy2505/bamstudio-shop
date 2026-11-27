@@ -13,6 +13,7 @@ import {
 } from "@/lib/contact";
 import { isEmailConfigured } from "@/lib/email";
 import { formatDate, money, pluralise } from "@/lib/format";
+import { invoicePath } from "@/lib/invoice";
 import {
   ORDER_STATUS_FLOW,
   type Address,
@@ -203,6 +204,8 @@ export default async function OrderDetailPage({
   const address = order.shipping_address as Address | null;
   const method = SHIPPING.methods.find((m) => m.id === order.shipping_method);
   const printingStarted = order.status !== "confirmed";
+  // RLS above already proved this is the signed-in customer's own order.
+  const invoiceHref = invoicePath(order);
 
   return (
     <div>
@@ -221,9 +224,17 @@ export default async function OrderDetailPage({
             Placed {formatDate(order.created_at)} · {pluralise(count, "item")}
           </p>
         </div>
-        <Pill tone={STATUS_TONE[order.status]}>
-          {STATUS_LABEL[order.status]}
-        </Pill>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {invoiceHref ? (
+            <ButtonLink href={invoiceHref} size="sm" variant="soft">
+              <Icon name="doc" size={16} />
+              Download invoice
+            </ButtonLink>
+          ) : null}
+          <Pill tone={STATUS_TONE[order.status]}>
+            {STATUS_LABEL[order.status]}
+          </Pill>
+        </div>
       </div>
 
       <section className="card mt-7 p-5 sm:p-6" aria-label="Order progress">

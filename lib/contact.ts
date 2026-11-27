@@ -53,9 +53,12 @@ export const hasStudioMailbox: boolean = SHOP.hasSupportEmail;
 /** At least one social account is published, so a DM is a real channel. */
 export const hasSocialAccount: boolean = socialLinks.length > 0;
 
+/** The studio mobile (lib/config.ts). Set, so a phone is always a door. */
+export const hasStudioPhone: boolean = Boolean(SHOP.phone.display);
+
 /**
  * Is there ANY door a customer can walk through under their own steam - a
- * mailbox to write to, or an account to DM?
+ * mailbox to write to, an account to DM, or the studio mobile to call or text?
  *
  * Asserts: "get in touch and we'll put it right" names something that exists.
  * Every remedy offered to someone who has been charged hangs off this.
@@ -66,7 +69,8 @@ export const hasSocialAccount: boolean = socialLinks.length > 0;
  * predicate to decide whether to render the form would put a box in front of a
  * customer whose message reaches nobody.
  */
-export const canReachStudio: boolean = hasStudioMailbox || hasSocialAccount;
+export const canReachStudio: boolean =
+  hasStudioMailbox || hasSocialAccount || hasStudioPhone;
 
 /**
  * Does a message typed into a form on this site actually reach a human?

@@ -84,6 +84,9 @@ export default async function RootLayout({
    */
   const path = (await headers()).get(PATH_HEADER) ?? "";
   const isStaffArea = path === "/admin" || path.startsWith("/admin/");
+  // An invoice is a document, not a shop page: no header, basket or footer,
+  // so what prints and what downloads is the invoice and nothing else.
+  const isDocument = path.startsWith("/invoice/");
 
   /*
    * Two facts the header needs, and the cost of getting them.
@@ -102,7 +105,7 @@ export default async function RootLayout({
   let signedIn = false;
   let isStaff = false;
   try {
-    if (!isStaffArea) {
+    if (!isStaffArea && !isDocument) {
       signedIn = Boolean(await getUser());
       if (signedIn) isStaff = (await getStaffRole()) !== null;
     }
@@ -111,7 +114,7 @@ export default async function RootLayout({
     // header and no Studio link - a failed lookup must never grant anything.
   }
 
-  if (isStaffArea) {
+  if (isStaffArea || isDocument) {
     return (
       <html lang="en-AU" className={`${fredoka.variable} ${nunito.variable}`}>
         <body className="min-h-screen">{children}</body>

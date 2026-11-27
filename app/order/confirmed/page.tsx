@@ -16,6 +16,7 @@ import { PRINT_LEAD_TIME, SHOP } from "@/lib/config";
 import { canReachStudio, sendsOrderConfirmation } from "@/lib/contact";
 import { isEmailConfigured } from "@/lib/email";
 import { money } from "@/lib/format";
+import { invoicePathForNumber } from "@/lib/invoice";
 import type { ArtKey, Tint } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -359,6 +360,9 @@ export default async function OrderConfirmedPage({
   // "payment received" wording rather than a confirmation.
   const orderSeen = view.kind === "number" || view.kind === "pending";
   const confirmed = paid && orderSeen;
+  // Only once the order is numbered and paid; the session id in the URL is
+  // what proves this visitor owns it, exactly as for the number itself.
+  const invoiceHref = paid && orderNumber ? await invoicePathForNumber(orderNumber) : null;
 
   const thanks = firstName ? `Thanks ${firstName}, ` : "Thanks, ";
 
@@ -423,7 +427,7 @@ export default async function OrderConfirmedPage({
         </p>
       </div>
 
-      <OrderNumberCard view={view} paid={paid} email={email} />
+      <OrderNumberCard view={view} paid={paid} email={email} invoiceHref={invoiceHref} />
 
       <div className="card mb-6 p-7">
         <div className="mb-7 flex justify-between">
@@ -589,9 +593,12 @@ function OrderNumberCard({
   view,
   paid,
   email,
+  invoiceHref,
 }: {
   view: OrderView;
   paid: boolean;
+  /** A signed link to this order's invoice, or null when none can be offered. */
+  invoiceHref: string | null;
   /**
    * The email address Stripe collected, shown so the customer has BOTH halves
    * of what /track asks for. It comes from the checkout session this page
@@ -630,10 +637,16 @@ function OrderNumberCard({
             ? " We'll also email it to you. You don't need the email to track your order."
             : " We don't send order emails, so save it from this page."}
         </p>
-        <div className="mt-4 flex justify-center">
+        <div className="mt-4 flex flex-wrap justify-center gap-2.5">
           <ButtonLink href="/track" variant="dark" size="sm">
             Track this order
           </ButtonLink>
+          {invoiceHref ? (
+            <ButtonLink href={invoiceHref} variant="soft" size="sm">
+              <Icon name="doc" size={16} />
+              Download invoice
+            </ButtonLink>
+          ) : null}
         </div>
       </div>
     );

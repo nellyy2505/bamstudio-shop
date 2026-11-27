@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { can, requireStaff } from "@/lib/auth/staff";
 import { formatDate, money, pluralise } from "@/lib/format";
+import { invoicePath } from "@/lib/invoice";
 import { Alert, Breadcrumbs, ButtonLink, Field, Icon, Pill, inputClass } from "@/components/ui";
 import { AdminForm, SubmitButton } from "../../AdminForm";
 import { setOrderStatus } from "../../actions";
@@ -76,6 +77,13 @@ export default async function OrderDetailPage({
   const { id } = await params;
   const [order, scoops] = await Promise.all([getOrder(id), getOrderScoops(id)]);
   if (!order) notFound();
+
+  // The invoice carries the money, so it follows "reports" like returns do:
+  // Packing can open the order but not hand out its invoice.
+  const invoiceHref =
+    can(staff.role, "reports") && order.status !== "pending"
+      ? invoicePath({ id: order.id, order_number: order.orderNumber ?? null })
+      : null;
 
   /*
    * Returns, and how much of each line has already come back. Read after the
@@ -160,6 +168,12 @@ export default async function OrderDetailPage({
                 >
                   <Icon name="doc" size={18} />
                   Packing slip
+                </ButtonLink>
+              ) : null}
+              {invoiceHref ? (
+                <ButtonLink href={invoiceHref} variant="soft" size="md">
+                  <Icon name="doc" size={18} />
+                  Invoice
                 </ButtonLink>
               ) : null}
               <StatusPill status={order.status} />

@@ -26,6 +26,15 @@ export const SHOP = {
    */
   supportEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "[HELLO@YOURDOMAIN]",
   hasSupportEmail: Boolean(process.env.NEXT_PUBLIC_SUPPORT_EMAIL),
+  /**
+   * The studio mobile, for calls and texts. Given by the owner on 26 Nov 2026.
+   * `href` is the international form so a tap dials correctly from any phone.
+   */
+  phone: {
+    display: "0430 008 258",
+    href: "tel:+61430008258",
+    sms: "sms:+61430008258",
+  },
   /*
    * There is deliberately no `canSendEmail` here any more.
    *

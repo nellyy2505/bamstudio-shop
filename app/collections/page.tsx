@@ -40,7 +40,7 @@ export default async function CollectionsPage() {
         items={[{ label: "Home", href: "/" }, { label: "Collections" }]}
       />
 
-      <h1 className="mb-2 text-3xl md:text-4xl">The colourway collections</h1>
+      <h1 className="mb-2 text-3xl md:text-4xl">Pick a colour set</h1>
       <p className="mb-8 max-w-2xl text-muted">
         Matching caps and letters, plus a charm to match. Same price
         in every colourway.

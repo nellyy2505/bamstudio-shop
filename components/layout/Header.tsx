@@ -27,6 +27,7 @@ const NAV = [
   { href: "/shop?category=Desk+%26+home", label: "Desk & home" },
   { href: "/bakery", label: "Cake box", accent: true },
   { href: "/builder", label: "Name charms", accent: true },
+  { href: "/custom", label: "Custom 3D model", accent: true },
   { href: "/about", label: "Our story" },
 ];
 
@@ -72,6 +73,13 @@ export function Header({
         <span className={FREE_RATE_METHOD ? "hidden sm:inline" : undefined}>
           {" "}
           Every piece 3D-printed to order in Wollongong
+        </span>
+        <span className="hidden lg:inline">
+          {" "}
+          · Call or text{" "}
+          <a href={SHOP.phone.href} className="font-extrabold text-[#F3C89B] hover:underline">
+            {SHOP.phone.display}
+          </a>
         </span>
       </div>
 
